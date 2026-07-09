@@ -1,6 +1,6 @@
 # 🔬 MemForensics
 
-**Automated Memory Forensics Platform for Fileless Malware Detection**
+**A Behavior-Based Memory Forensics Framework for Detecting Fileless Malware**
 
 A full-stack web application that ingests RAM dumps, runs Volatility 2 & 3 plugins, correlates behavioral indicators, and surfaces fileless malware via an interactive dashboard.
 

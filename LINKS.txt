@@ -1,0 +1,13 @@
+FRONTEND
+
+http://localhost:3000
+
+
+
+BACKEND API 
+
+
+http://localhost:8000
+
+
+

@@ -1,0 +1,143 @@
+# ─── MemForensics Full Stack ───────────────────────────────────────────────────
+# Services:
+#   frontend   - React dashboard (nginx, port 3000)
+#   backend    - FastAPI REST API (port 8000)
+#   worker     - Celery analysis worker
+#   redis      - Message broker + result backend
+#   mongodb    - Persistent storage for results
+
+services:
+
+  mongodb:
+    image: mongo:7.0
+    container_name: memforensics-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    ports:
+      - "27017:27017"
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/memforensics --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - memnet
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: memforensics-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 512mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - memnet
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: memforensics-api
+    restart: unless-stopped
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: memforensics
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      UPLOAD_DIR: /app/uploads
+      REPORT_DIR: /app/reports
+      VOL2_PATH: vol2
+      VOL3_PATH: vol3
+      PYTHON2_PATH: python2
+      PYTHON3_PATH: /opt/vol3env/bin/python3
+      MAX_UPLOAD_SIZE_MB: 20480
+      SUSPICION_THRESHOLD: 7
+    volumes:
+      - dump_storage:/app/uploads
+      - report_storage:/app/reports
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - memnet
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.worker
+    container_name: memforensics-worker
+    restart: unless-stopped
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+    environment:
+      MONGO_URI: mongodb://mongodb:27017
+      MONGO_DB: memforensics
+      MONGO_HOST: mongodb
+      MONGO_PORT: 27017
+      REDIS_URL: redis://redis:6379/0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/0
+      UPLOAD_DIR: /app/uploads
+      REPORT_DIR: /app/reports
+      VOL2_PATH: vol2
+      VOL3_PATH: vol3
+      PYTHON2_PATH: python2
+      PYTHON3_PATH: /opt/vol3env/bin/python3
+      PLUGIN_TIMEOUT: 300
+      ANALYSIS_TIMEOUT: 3600
+    volumes:
+      - dump_storage:/app/uploads
+      - report_storage:/app/reports
+    networks:
+      - memnet
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: memforensics-ui
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+    networks:
+      - memnet
+
+volumes:
+  mongo_data:
+    name: memforensics-mongo-data
+  redis_data:
+    name: memforensics-redis-data
+  dump_storage:
+    name: memforensics-dumps
+  report_storage:
+    name: memforensics-reports
+
+networks:
+  memnet:
+    name: memforensics-network
+    driver: bridge

@@ -1,0 +1,193 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=DM+Serif+Display:ital@0;1&display=swap');
+
+:root {
+  /* Surface palette */
+  --bg-base:        #f4f6fb;
+  --bg-paper:       #ffffff;
+  --bg-raised:      #edf0f8;
+  --bg-inset:       #e2e7f2;
+  --border:         #c8d0e7;
+  --border-light:   #dde3f0;
+
+  /* Primary — deep blue */
+  --primary:        #1a3fad;
+  --primary-light:  #2563eb;
+  --primary-muted:  #dbeafe;
+  --primary-hover:  #1530a0;
+
+  /* Status colors */
+  --danger:         #c8192a;
+  --danger-muted:   #fde8ea;
+  --warning:        #c2690a;
+  --warning-muted:  #fef3c7;
+  --success:        #146b38;
+  --success-muted:  #d1fae5;
+  --neutral:        #4b5563;
+  --neutral-muted:  #f3f4f6;
+
+  /* Text */
+  --text-primary:   #0a0f2e;
+  --text-secondary: #1e2a4a;
+  --text-muted:     #4b5a7a;
+  --text-faint:     #8a96b4;
+
+  /* Typography */
+  --font-body:      'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:      'IBM Plex Mono', 'Fira Code', monospace;
+  --font-display:   'DM Serif Display', Georgia, serif;
+
+  /* Shadows */
+  --shadow-xs:      0 1px 3px rgba(10,15,46,0.07);
+  --shadow-sm:      0 2px 8px rgba(10,15,46,0.08), 0 0 0 1px rgba(10,15,46,0.05);
+  --shadow-md:      0 6px 20px rgba(10,15,46,0.10), 0 1px 4px rgba(10,15,46,0.06);
+  --shadow-lg:      0 12px 36px rgba(10,15,46,0.12), 0 3px 8px rgba(10,15,46,0.07);
+  --shadow-blue:    0 6px 20px rgba(26,63,173,0.25);
+
+  /* Sizing */
+  --radius-sm:      8px;
+  --radius-md:      12px;
+  --radius-lg:      16px;
+  --radius-xl:      20px;
+}
+
+/* Reset */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 17px; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+
+#root { min-height: 100vh; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-raised); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #a0aabf; }
+
+/* ── Card ── */
+.card {
+  background: var(--bg-paper);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── Badges ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 24px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.badge-pending   { background: var(--neutral-muted);  color: var(--neutral); }
+.badge-running   { background: #dbeafe; color: var(--primary); }
+.badge-completed { background: var(--success-muted); color: var(--success); }
+.badge-failed    { background: var(--danger-muted);  color: var(--danger); }
+.badge-partial   { background: var(--warning-muted); color: var(--warning); }
+
+/* ── Verdict ── */
+.verdict-clean      { color: var(--success); }
+.verdict-suspicious { color: var(--warning); }
+.verdict-malicious  { color: var(--danger); }
+
+/* ── Data table ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+}
+.data-table th {
+  background: var(--bg-raised);
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 13px 18px;
+  text-align: left;
+  border-bottom: 2px solid var(--border);
+}
+.data-table td {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  vertical-align: middle;
+  font-size: 0.88rem;
+}
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover td {
+  background: #f0f4ff;
+  transition: background 0.12s;
+}
+
+/* ── Grid bg pattern ── */
+.grid-bg {
+  background-image:
+    linear-gradient(var(--border-light) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border-light) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* ── Animations ── */
+@keyframes fadeIn  { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeUp  { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes spin    { from { transform: rotate(0deg); }  to { transform: rotate(360deg); } }
+@keyframes pulse   { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@keyframes pingDot { 0% { transform: scale(1); opacity:1; } 100% { transform: scale(2.2); opacity:0; } }
+
+.animate-fade-in { animation: fadeIn 0.4s ease-out both; }
+.animate-fade-up { animation: fadeUp 0.45s ease-out both; }
+.animate-spin    { animation: spin 1s linear infinite; }
+
+/* ── Skeleton loader ── */
+.skeleton {
+  background: linear-gradient(90deg, var(--bg-raised) 25%, var(--border-light) 50%, var(--bg-raised) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease infinite;
+  border-radius: 8px;
+}
+
+/* ── Section label ── */
+.section-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  margin-bottom: 10px;
+}
+
+/* ── Input base ── */
+input, select, textarea {
+  font-family: var(--font-body);
+}
+
+/* ── Status dot ── */
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.status-dot.online  { background: var(--success); box-shadow: 0 0 0 3px rgba(20,107,56,0.15); }
+.status-dot.offline { background: var(--danger);  box-shadow: 0 0 0 3px rgba(200,25,42,0.15); }

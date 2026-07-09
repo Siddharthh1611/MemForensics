@@ -1,0 +1,73 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# -----------------------------
+# Install system dependencies
+# -----------------------------
+RUN apt-get update && apt-get install -y \
+    git \
+    curl \
+    wget \
+    build-essential \
+    python3-venv \
+    libssl-dev \
+    zlib1g-dev \
+    libbz2-dev \
+    libreadline-dev \
+    libsqlite3-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# -----------------------------
+# Install Python 2.7 (safe)
+# -----------------------------
+RUN wget https://www.python.org/ftp/python/2.7.18/Python-2.7.18.tgz \
+    && tar -xzf Python-2.7.18.tgz \
+    && cd Python-2.7.18 \
+    && ./configure \
+    && make -j2 \
+    && make install \
+    && ln -sf /usr/local/bin/python2.7 /usr/local/bin/python2 \
+    && cd .. \
+    && rm -rf Python-2.7.18*
+
+# -----------------------------
+# Install Volatility 2
+# -----------------------------
+RUN git clone https://github.com/volatilityfoundation/volatility.git /opt/vol2
+
+RUN echo '#!/bin/bash\npython2 /opt/vol2/vol.py "$@"' > /usr/local/bin/vol2 \
+    && chmod +x /usr/local/bin/vol2
+
+# -----------------------------
+# Install Volatility 3 (isolated)
+# -----------------------------
+RUN python3 -m venv /opt/vol3env
+
+RUN /opt/vol3env/bin/pip install --upgrade pip
+RUN /opt/vol3env/bin/pip install volatility3
+
+RUN echo '#!/bin/bash\n/opt/vol3env/bin/python3 -m volatility3 "$@"' > /usr/local/bin/vol3 \
+    && chmod +x /usr/local/bin/vol3
+
+# -----------------------------
+# Install backend requirements
+# -----------------------------
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# -----------------------------
+# Copy application code
+# -----------------------------
+COPY . .
+
+# Ensure entrypoint is executable
+RUN chmod +x /app/entrypoint_worker.sh
+
+# Ensure PATH includes wrappers
+ENV PATH="/usr/local/bin:$PATH"
+
+# -----------------------------
+# Start worker
+# -----------------------------
+ENTRYPOINT ["/app/entrypoint_worker.sh"]
